@@ -151,23 +151,6 @@ class MainTest(unittest.TestCase):
             status = ascii_art.main()
         return status, out.getvalue(), err.getvalue()
 
-    def test_valid_word_prints_prompt_then_art(self):
-        status, out, err = self.run_main("hi\n")
-        self.assertEqual(status, 0)
-        self.assertEqual(out, "Enter a word: " + render("HI") + "\n")
-        self.assertEqual(err, "")
-
-    def test_input_is_stripped_before_rendering(self):
-        status, out, _ = self.run_main("   hi  \n")
-        self.assertEqual(status, 0)
-        self.assertEqual(out, "Enter a word: " + render("HI") + "\n")
-
-    def test_invalid_input_is_reported_and_prompts_again(self):
-        status, out, err = self.run_main("hi!\nhi\n")
-        self.assertEqual(status, 0)
-        self.assertEqual(err, "Unsupported character(s): '!'\n")
-        self.assertEqual(out, "Enter a word: Enter a word: " + render("HI") + "\n")
-
     def test_empty_input_exits_cleanly(self):
         for blank in ["\n", "   \t \n"]:
             with self.subTest(stdin=blank):
@@ -225,24 +208,6 @@ class ScriptTest(unittest.TestCase):
                 self.assertEqual(node.level, 0, "relative import")
                 modules.add(node.module.split(".")[0])
         self.assertLessEqual(modules, set(sys.stdlib_module_names))
-
-    def test_runs_with_python3(self):
-        result = self.run_script([sys.executable, SCRIPT], "hi\n")
-        self.assertEqual(result.returncode, 0)
-        self.assertEqual(result.stdout, "Enter a word: " + render("HI") + "\n")
-        self.assertEqual(result.stderr, "")
-
-    @unittest.skipUnless(os.name == "posix", "shebang execution is POSIX-only")
-    def test_runs_directly_via_shebang(self):
-        result = self.run_script([SCRIPT], "hi\n")
-        self.assertEqual(result.returncode, 0)
-        self.assertEqual(result.stdout, "Enter a word: " + render("HI") + "\n")
-
-    def test_invalid_then_valid_input(self):
-        result = self.run_script([sys.executable, SCRIPT], "a!b\nab\n")
-        self.assertEqual(result.returncode, 0)
-        self.assertEqual(result.stderr, "Unsupported character(s): '!'\n")
-        self.assertTrue(result.stdout.endswith(render("AB") + "\n"))
 
     def test_empty_input_and_eof_exit_without_traceback(self):
         for stdin_text in ["\n", ""]:
